@@ -11,6 +11,11 @@ const AUTOSTART_TICKS: int = 15
 ## The shared kuhy credit logo, inset from the window's bottom-right corner.
 const CREDIT_SCENE: PackedScene = preload("res://addons/kuhy_credit/kuhy_credit.tscn")
 const CREDIT_INSET: int = 16
+## One-word hover names for the unlabelled graphics, in sensor_points() order.
+## The panel buttons and lamps already have painted labels, so they get none.
+const SENSOR_TIPS: PackedStringArray = ["Low-beam", "High-beam", "Diverter-beam", "Exit-beam"]
+const PUSHER_TIP: String = "Pusher"
+const SENSOR_SPOT: float = 20.0
 
 var model: PlantModel
 var server: ModbusServer = ModbusServer.new()
@@ -25,6 +30,7 @@ var _autostart: bool = false
 func _ready() -> void:
 	setup(OS.get_cmdline_user_args())
 	add_credit()
+	add_tooltips()
 
 
 ## Puts the kuhy credit in a CanvasLayer so it stays fixed in the corner.
@@ -41,6 +47,27 @@ func add_credit() -> void:
 	var edge: int = logo_size + CREDIT_INSET
 	credit.position = view - Vector2(edge, edge)
 	layer.add_child(credit)
+
+
+## Invisible hover spots over the photo-eyes and the pusher's stroke.
+## MOUSE_FILTER_PASS lets clicks on to _unhandled_input.
+func add_tooltips() -> void:
+	var points: PackedVector2Array = PlantPainter.sensor_points()
+	var half: Vector2 = Vector2.ONE * SENSOR_SPOT / 2.0
+	for i: int in range(points.size()):
+		_add_tip("TipSensor%d" % i, SENSOR_TIPS[i], Rect2(points[i] - half, half * 2.0))
+	_add_tip("TipPusher", PUSHER_TIP, PlantPainter.pusher_area())
+
+
+func _add_tip(node_name: String, word: String, area: Rect2) -> void:
+	var spot: Control = Control.new()
+	spot.name = node_name
+	spot.tooltip_text = word
+	spot.accessibility_name = word
+	spot.mouse_filter = Control.MOUSE_FILTER_PASS
+	spot.position = area.position
+	spot.size = area.size
+	add_child(spot)
 
 
 ## Builds the plant, listens, and (with --mock) starts the mock PLC.

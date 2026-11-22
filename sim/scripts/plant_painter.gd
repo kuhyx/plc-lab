@@ -21,6 +21,7 @@ const STOP_AT: Vector2 = Vector2(1080.0, 120.0)
 const ESTOP_AT: Vector2 = Vector2(1180.0, 120.0)
 const RUN_LAMP_AT: Vector2 = Vector2(1000.0, 230.0)
 const FAULT_LAMP_AT: Vector2 = Vector2(1080.0, 230.0)
+const PUSHER_ROD_TOP: float = 150.0
 
 
 static func draw(canvas: CanvasItem, model: PlantModel, status: String) -> void:
@@ -56,14 +57,28 @@ static func _draw_belts(canvas: CanvasItem, model: PlantModel) -> void:
 	_text(canvas, Vector2(610.0, 560.0), "side belt", SUCCESS if side_on else MUTED)
 
 
+## The photo-eye centres in IoMap order: low beam, high beam, at diverter,
+## main exit. Drawing and the hover tooltips share these points.
+static func sensor_points() -> PackedVector2Array:
+	var low: float = PlantModel.BELT_Y + BELT_W / 2.0 - 15.0
+	var high: float = low - 30.0
+	return PackedVector2Array(
+		[
+			Vector2(PlantModel.EYE_X, low),
+			Vector2(PlantModel.EYE_X, high),
+			Vector2(PlantModel.DIVERTER_X, low),
+			Vector2(PlantModel.BELT_END - PlantModel.SENSOR_INSET, low),
+		]
+	)
+
+
 static func _draw_beams(canvas: CanvasItem, di: PackedByteArray) -> void:
-	var y: float = PlantModel.BELT_Y + BELT_W / 2.0
-	var low: float = y - 15.0
-	var high: float = y - 45.0
-	_beam(canvas, PlantModel.EYE_X, low, di[IoMap.DI_LOW_BEAM] != 0)
-	_beam(canvas, PlantModel.EYE_X, high, di[IoMap.DI_HIGH_BEAM] != 0)
-	_beam(canvas, PlantModel.DIVERTER_X, low, di[IoMap.DI_AT_DIVERTER] != 0)
-	_beam(canvas, PlantModel.BELT_END - PlantModel.SENSOR_INSET, low, di[IoMap.DI_MAIN_EXIT] != 0)
+	var inputs: PackedInt32Array = [
+		IoMap.DI_LOW_BEAM, IoMap.DI_HIGH_BEAM, IoMap.DI_AT_DIVERTER, IoMap.DI_MAIN_EXIT
+	]
+	var points: PackedVector2Array = sensor_points()
+	for i: int in range(points.size()):
+		_beam(canvas, points[i].x, points[i].y, di[inputs[i]] != 0)
 
 
 static func _beam(canvas: CanvasItem, x: float, y: float, blocked: bool) -> void:
@@ -81,13 +96,24 @@ static func _draw_box(canvas: CanvasItem, box: PlantModel.Box) -> void:
 	canvas.draw_rect(rect, DANGER if box.jammed else INK, false, 2.0)
 
 
-static func _draw_pusher(canvas: CanvasItem, stroke: float) -> void:
+## The pusher face at `stroke` (0 = retracted, 1 = fully out).
+static func pusher_face(stroke: float) -> Rect2:
 	var y: float = PlantModel.BELT_Y - BELT_W / 2.0 - 70.0 + stroke * 60.0
-	var face: Rect2 = Rect2(
+	return Rect2(
 		PlantModel.DIVERTER_X - PlantModel.PUSHER_HALF, y, PlantModel.PUSHER_HALF * 2.0, 10.0
 	)
-	var rod_top: Vector2 = Vector2(PlantModel.DIVERTER_X, 150.0)
-	canvas.draw_line(rod_top, Vector2(PlantModel.DIVERTER_X, y), MUTED, 4.0)
+
+
+## Everything the pusher (rod and face) can cover over a full stroke.
+static func pusher_area() -> Rect2:
+	var top: Vector2 = Vector2(PlantModel.DIVERTER_X - PlantModel.PUSHER_HALF, PUSHER_ROD_TOP)
+	return Rect2(top, Vector2.ZERO).expand(pusher_face(1.0).end)
+
+
+static func _draw_pusher(canvas: CanvasItem, stroke: float) -> void:
+	var face: Rect2 = pusher_face(stroke)
+	var rod_top: Vector2 = Vector2(PlantModel.DIVERTER_X, PUSHER_ROD_TOP)
+	canvas.draw_line(rod_top, Vector2(PlantModel.DIVERTER_X, face.position.y), MUTED, 4.0)
 	canvas.draw_rect(face, TEXT)
 
 
