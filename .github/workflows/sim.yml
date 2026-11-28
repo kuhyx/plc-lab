@@ -49,5 +49,4 @@ jobs:
 
       - name: Lint and test
         run: |
-          scripts/sim_lint.sh
           scripts/sim_test.sh

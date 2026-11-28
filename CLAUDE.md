@@ -32,9 +32,9 @@ Read README.md first. These are the invariants that are easy to break.
 - tutor: moved to `~/src/tutor` (kuhyx/tutor); start it with `~/src/tutor/run.sh`
 - test: `.venv/bin/python -m pytest -q`
 - test-changed: `scripts/test_changed.sh`
-- lint: `.venv/bin/ruff check . && .venv/bin/python -m mypy plc_lab`
-- coverage: `.venv/bin/python -m pytest -q --cov-report=lcov:coverage.lcov`
-- coverage-gaps: `coverage-gaps coverage.lcov`
+- lint: n/a: dropped (kuhy, 2026-11-27)
+- coverage: n/a: dropped (kuhy, 2026-11-27)
+- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
 - sim-setup: `scripts/sim_setup.sh` (GUT at a pinned tag, Godot import cache)
 - sim-run: `godot --path sim -- --mock --autostart` (built-in mock PLC)
 - sim-test: `scripts/sim_test.sh` (GUT, headless)

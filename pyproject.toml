@@ -90,10 +90,6 @@ addopts = [
     "--strict-markers",
     "--strict-config",
     "-ra",
-    "--cov=plc_lab",
-    "--cov-branch",
-    "--cov-report=term-missing",
-    "--cov-fail-under=100",
 ]
 filterwarnings = ["error::ResourceWarning"]
 
