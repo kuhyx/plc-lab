@@ -10,8 +10,11 @@ dependencies = [
     "genanki==0.13.1",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = ["mypy==2.4.1", "pylint==4.1.4", "pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6", "gdtoolkit==4.5.0"]
+
+[tool.uv]
+default-groups = ["dev"]
 
 [build-system]
 requires = ["setuptools>=61"]
